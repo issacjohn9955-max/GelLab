@@ -1,0 +1,1 @@
+# No pip dependencies. Python 3.10+ with Tkinter (Tk 8.6+) is required.
