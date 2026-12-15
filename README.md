@@ -1,8 +1,97 @@
 # GelLab
 
+[English](#english) · [简体中文](#简体中文)
+
+## English
+
+GelLab is an offline **SDS-PAGE gel preparation calculator** for laboratory use. It calculates single- and dual-layer recipes, scales batches, and audits existing recipes. It also includes a recipe library and calculation history. The interface opens in Simplified Chinese and can switch to English. GelLab runs locally and uses only the Python standard library.
+
+### Installation and launch
+
+Use Python 3.10 or later with Tkinter (Tk 8.6 or later).
+
+- **macOS, including Apple Silicon.** Install [Python from python.org](https://www.python.org/downloads/macos/). Extract the whole project and double-click `run.command`, or run `./run.command` from the project directory.
+- **Windows.** Install Python from python.org with the Tcl/Tk component enabled. Run `py -3 main.py` from the project directory.
+- **Linux.** Install Python with Tkinter. On Debian and Ubuntu, the usual package is `python3-tk`. Run `python3 main.py` from the project directory in a desktop session.
+
+Run `python3 -m tkinter` to check whether Tkinter can open a window. On Windows, use `py -3 -m tkinter`.
+
+### Use GelLab
+
+| Page | What to do |
+| --- | --- |
+| Quick recipe | Choose resolving or stacking gel. Enter %T, volume per gel in mL, gel count, overage, and Acr-Bis stock concentration, then select **Calculate**. Enter 10 for 10%, and enter 0 for no overage. |
+| Dual-layer gels | Enter %T and volume per gel for each layer, then set the shared gel count and overage. The results show both layer recipes and combined reagent use. Stocks with different Tris-HCl concentrations or pH values stay separate, as do Acr-Bis stocks with different mass ratios. |
+| Reverse audit | Enter the nominal %T and volume, choose a unit for the recorded volumes, and enter the recorded reagent amounts and stock concentrations. The output shows the recorded volumes, calculated final concentrations, and deviations from the nominal values. The selected input unit applies to every recorded reagent volume. Changing it changes how those numbers are interpreted. The resolving gel page opens with a nominal 4 mL example. |
+| Stock settings | Configure the stocks, final concentrations, and pH separately for each gel type. Choose a 29:1, 37.5:1, or 19:1 Acr:Bis ratio, or enter a custom ratio. Select **Restore defaults** to fill in the preset values, then **Apply settings** to save. Changes to the Acr-Bis stock concentration on the Quick recipe page are saved when you select **Calculate**. |
+| Recipes & history | Use the built-in 5% stacking gel and 8%, 10%, 12%, and 15% resolving gel templates. Load, duplicate, rename, or delete custom recipes. Each successful calculation records the local timestamp. Reopen a record to restore its inputs or filter by date and export the matching records. |
+| Principles | See the reagent equations with values substituted from the last successful calculation, along with an explanation of SDS-PAGE stacking and separation. |
+
+The results table shows both μL and mL. Selecting a preferred unit moves its column first and uses it for volumes in the proportion chart. Auto selects units for individual volume labels. Scroll the table horizontally in a narrow window. **Copy** copies the full recipe. CSV uses UTF-8 with a BOM and text export uses UTF-8. Dual-layer exports include both recipes and the combined reagent totals.
+
+Select **Save recipe** to store the current inputs. Calculation history and custom recipes share a local JSON file containing the recipe inputs and stock settings. Copy this file to make a backup.
+
+| Platform | Local data file |
+| --- | --- |
+| macOS | `~/Library/Application Support/GelLab/gellab.json` |
+| Windows | `%LOCALAPPDATA%\GelLab\gellab.json` |
+| Linux | `${XDG_DATA_HOME:-~/.local/share}/GelLab/gellab.json` |
+
+### Calculations and validation
+
+- **Solute balance.** In `C₁V₁ = C₂V₂`, divide the final concentration by the stock concentration and multiply by the total target volume. Convert Tris-HCl stock from M to mM before calculating. Acr-Bis, SDS, and APS concentrations use w/v. TEMED uses v/v.
+- **%T and %C.** %T is the total grams of Acr and Bis per 100 mL. %C is the mass percentage of Bis among all monomers, calculated as `100 ÷ (Acr/Bis + 1)`. Changing the amount of a premixed stock changes %T while its %C stays fixed.
+- **Batch volume and water.** Multiply the volume per gel by the gel count and by `1 + overage ÷ 100`. The water volume is the batch volume minus all other liquids, including APS and TEMED. GelLab verifies final concentrations from unrounded volumes.
+- **Reverse audit.** The sum of the recorded volumes is the denominator for calculating actual final concentrations. The audit reports the differences in volume (μL) and %T (percentage points).
+- **Precision.** GelLab uses 80-digit Decimal calculations and exact fractions at the zero-water boundary. It rounds when displaying or exporting results, with more decimal places available in exports. Small nonzero values may use scientific notation. Summing displayed values can differ from the displayed total in the last digit.
+- **Input checks.** GelLab checks that stock concentrations are positive, targets are within their stock concentration limits, gel counts are positive integers, batch volumes are positive, and water volumes are nonnegative. It flags volumes under 1 μL and %T outside the usual reference ranges of 6–20% for resolving gels and 3–6% for stacking gels.
+- **Lab safety.** Unpolymerized acrylamide is neurotoxic. Follow your lab procedures for acrylamide, APS, TEMED, and waste. Consult the relevant safety data sheets and reagent instructions to confirm polymerization conditions. The default recipes are editable. [NIOSH acrylamide guidance](https://www.cdc.gov/NIOSH/NPG/npgd0012.html)
+
+For details on %T, %C, pore size, and the discontinuous buffer system, see the [Bio-Rad Electrophoresis Guide](https://www.bio-rad.com/webroot/web/pdf/lsr/literature/Bulletin_6040.pdf) and the [Laemmli gel system reference](https://www.bmbio.com/img/product/SE400_410.pdf#page=37).
+
+### Run tests
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The tests cover both default recipes, a three-gel batch with 10% overage, reverse audits, reagent grouping across layers, the zero-water boundary, invalid input, exports, and JSON storage.
+
+### Optional packaging
+
+Build on the target operating system and architecture. On Apple Silicon, use arm64 Python. You can pass `--target-architecture arm64` to PyInstaller.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pyinstaller
+python -m PyInstaller --noconfirm --windowed --onedir --name GelLab main.py
+```
+
+On macOS, the app is `dist/GelLab.app`. On Windows, you can run the install and build commands with `.venv\Scripts\python.exe`. On Linux, omit `--windowed` and launch `dist/GelLab/GelLab`. Installing PyInstaller generally requires internet access. The packaged app calculates recipes offline. [PyInstaller documentation](https://pyinstaller.org/en/stable/usage.html)
+
+### Project layout
+
+```text
+GelLab/
+├── main.py                 Desktop application entry point
+├── run.command             macOS launcher
+├── requirements.txt
+├── core/                   Calculations, validation, models, and built-in presets
+├── gui/                    Tkinter interface, results, and principles
+├── utils/                  JSON storage, tables, and exports
+└── tests/                  unittest acceptance and regression tests
+```
+
+### License
+
+GelLab is published by [issacjohn9955-max](https://github.com/issacjohn9955-max) under the [MIT License](LICENSE). Keep the original copyright and license notices when copying or redistributing the software or substantial portions of it.
+
+## 简体中文
+
 GelLab 是面向实验室的 **SDS-PAGE 凝胶配制计算器**。它支持单层与双层配方、批量配制、原配方反向核查、配方库和计算历史。界面默认使用简体中文，可切换英文。程序在本机离线运行，运行时只使用 Python 标准库。
 
-## 安装与启动
+### 安装与启动
 
 需要 Python 3.10 或更高版本，以及 Tkinter（Tk 8.6 或更高版本）。
 
@@ -12,7 +101,7 @@ GelLab 是面向实验室的 **SDS-PAGE 凝胶配制计算器**。它支持单�
 
 运行 `python3 -m tkinter` 可检查 Tkinter 能否打开窗口。Windows 上可使用 `py -3 -m tkinter`。
 
-## 使用方法
+### 使用方法
 
 | 页面 | 操作 |
 | --- | --- |
@@ -33,7 +122,7 @@ GelLab 是面向实验室的 **SDS-PAGE 凝胶配制计算器**。它支持单�
 | Windows | `%LOCALAPPDATA%\GelLab\gellab.json` |
 | Linux | `${XDG_DATA_HOME:-~/.local/share}/GelLab/gellab.json` |
 
-## 计算原理与校验
+### 计算原理与校验
 
 - **溶质守恒**。\(C_1V_1=C_2V_2\)。用终浓度除以母液浓度，再乘目标总体积。Tris-HCl 母液的 M 先乘 1000 转为 mM。Acr-Bis、SDS 和 APS 的浓度按 w/v 计，TEMED 的添加比例按 v/v 计。
 - **%T 和 %C**。%T 是单位体积内 Acr 与 Bis 的总质量百分比（g/100 mL）。%C 是 Bis 占总单体的质量百分比，等于 `100 ÷ (Acr/Bis + 1)`。对固定比例母液，改变加入量会改变 %T，%C 保持恒定。
@@ -45,7 +134,7 @@ GelLab 是面向实验室的 **SDS-PAGE 凝胶配制计算器**。它支持单�
 
 关于 %T、%C、凝胶孔径与不连续缓冲系统，可参阅 [Bio-Rad Electrophoresis Guide](https://www.bio-rad.com/webroot/web/pdf/lsr/literature/Bulletin_6040.pdf) 和 [Laemmli 凝胶系统参考](https://www.bmbio.com/img/product/SE400_410.pdf#page=37)。
 
-## 运行测试
+### 运行测试
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -53,7 +142,7 @@ python3 -m unittest discover -s tests -v
 
 测试覆盖两种默认配方、3 块分离胶加 10% 余量、反向核查、双层合并规则、零水量边界、异常输入、导出和本地 JSON 数据保存。
 
-## 可选打包
+### 可选打包
 
 在目标操作系统和架构上执行打包。macOS Apple Silicon 上使用 arm64 Python，可加入 `--target-architecture arm64`。
 
@@ -66,7 +155,7 @@ python -m PyInstaller --noconfirm --windowed --onedir --name GelLab main.py
 
 macOS 产物为 `dist/GelLab.app`。Windows 上可通过 `.venv\Scripts\python.exe` 执行安装与打包命令。Linux 上可省略 `--windowed` 并启动 `dist/GelLab/GelLab`。安装 PyInstaller 通常需要联网，打包后的应用计算仍在本机离线执行。[PyInstaller 官方用法](https://pyinstaller.org/en/stable/usage.html)
 
-## 项目结构
+### 项目结构
 
 ```text
 GelLab/
@@ -79,6 +168,6 @@ GelLab/
 └── tests/                  unittest 验收与回归测试
 ```
 
-## 开源协议
+### 开源协议
 
 GelLab 由 [issacjohn9955-max](https://github.com/issacjohn9955-max) 发布，采用 [MIT License](LICENSE)。复制或再分发本软件或其实质性部分时，请保留原作者的版权声明和许可文本。

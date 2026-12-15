@@ -1,1 +1,2 @@
 # No pip dependencies. Python 3.10+ with Tkinter (Tk 8.6+) is required.
+# 无需安装 pip 依赖。需要带 Tkinter（Tk 8.6 或更高版本）的 Python 3.10 或更高版本。
