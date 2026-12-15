@@ -65,7 +65,7 @@ Build on the target operating system and architecture. On Apple Silicon, use arm
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --windowed --onedir --name GelLab main.py
+python -m PyInstaller --noconfirm --windowed --onedir --name GelLab --add-data "LICENSE:." --add-data "README.md:." main.py
 ```
 
 On macOS, the app is `dist/GelLab.app`. On Windows, you can run the install and build commands with `.venv\Scripts\python.exe`. On Linux, omit `--windowed` and launch `dist/GelLab/GelLab`. Installing PyInstaller generally requires internet access. The packaged app calculates recipes offline. [PyInstaller documentation](https://pyinstaller.org/en/stable/usage.html)
@@ -86,6 +86,14 @@ GelLab/
 ### License
 
 GelLab is published by [issacjohn9955-max](https://github.com/issacjohn9955-max) under the [MIT License](LICENSE). Keep the original copyright and license notices when copying or redistributing the software or substantial portions of it.
+
+### Disclaimer
+
+GelLab is provided as is, without express or implied warranties. Use the software and its calculation results at your own risk. To the fullest extent permitted by applicable law, the authors and copyright holders disclaim liability for claims, losses, damages, or other liability arising from use of the software, reliance on its results, or inability to use it. Verify recipes, units, and reagent concentrations independently before running an experiment, and follow your laboratory's safety procedures. See [LICENSE](LICENSE) for the MIT terms.
+
+### GitHub distribution
+
+Include `LICENSE` and this README with the bilingual disclaimer in every GitHub source archive and binary release. The PyInstaller command above bundles both files. Keep English before Simplified Chinese in release notes and download instructions.
 
 ## 简体中文
 
@@ -150,7 +158,7 @@ python3 -m unittest discover -s tests -v
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install pyinstaller
-python -m PyInstaller --noconfirm --windowed --onedir --name GelLab main.py
+python -m PyInstaller --noconfirm --windowed --onedir --name GelLab --add-data "LICENSE:." --add-data "README.md:." main.py
 ```
 
 macOS 产物为 `dist/GelLab.app`。Windows 上可通过 `.venv\Scripts\python.exe` 执行安装与打包命令。Linux 上可省略 `--windowed` 并启动 `dist/GelLab/GelLab`。安装 PyInstaller 通常需要联网，打包后的应用计算仍在本机离线执行。[PyInstaller 官方用法](https://pyinstaller.org/en/stable/usage.html)
@@ -171,3 +179,11 @@ GelLab/
 ### 开源协议
 
 GelLab 由 [issacjohn9955-max](https://github.com/issacjohn9955-max) 发布，采用 [MIT License](LICENSE)。复制或再分发本软件或其实质性部分时，请保留原作者的版权声明和许可文本。
+
+### 免责声明
+
+GelLab 按现状提供，不作任何明示或默示保证。使用软件及其计算结果的风险由使用者自行承担。在适用法律允许的最大范围内，作者及版权持有人对因使用本软件、依赖其结果或无法使用本软件而产生的索赔、损失、损害或其他责任概不负责。实验前请独立核对配方、单位和试剂浓度，并遵循所在实验室的安全规范。MIT 许可条款见 [LICENSE](LICENSE)。
+
+### GitHub 分发
+
+每个 GitHub 源码包和二进制发布包均须附带 `LICENSE` 和含双语免责声明的本 README。上面的 PyInstaller 命令会将这两个文件打包。发布说明和下载说明统一采用英文在前、简体中文在后。

@@ -51,6 +51,18 @@ FIELDS = {
     "aps_target": ("APS 终浓度 (% w/v)", "APS final (% w/v)"),
     "temed": ("TEMED 终体积分数 (% v/v)", "TEMED final (% v/v)"),
 }
+DISCLAIMER = (
+    "GelLab 按现状提供，不作任何明示或默示保证。使用软件及其计算结果的风险由使用者自行承担。"
+    "在适用法律允许的最大范围内，作者及版权持有人对因使用本软件、依赖其结果或无法使用本软件"
+    "而产生的索赔、损失、损害或其他责任概不负责。"
+    "\n\n实验前请独立核对配方、单位和试剂浓度，并遵循所在实验室的安全规范。",
+    "GelLab is provided as is, without express or implied warranties. Use the software and its results at your own risk. "
+    "To the fullest extent permitted by applicable law, the authors and copyright holders disclaim liability "
+    "for claims, losses, damages, or other liability arising from use of the software, reliance on its results, "
+    "or inability to use it."
+    "\n\nVerify recipes, units, and reagent concentrations independently before running an experiment, "
+    "and follow your laboratory's safety procedures.",
+)
 REASONS = {
     "precision": ("请输入至多 28 位有效数字。", "Enter up to 28 significant digits."),
     "magnitude": ("数值量级超出计算范围（10⁻²⁴ 至小于 10²⁵）。", "Magnitude is outside the supported range (10⁻²⁴ to below 10²⁵)."),
@@ -313,6 +325,8 @@ class App:
         ttk.Label(help_card, text=self.tr("实验安全", "Laboratory safety"),
                   style="CardTitle.TLabel").pack(anchor="w")
         wrapped(help_card, self.tr(*SAFETY), "Warn.TLabel").pack(fill="x", pady=(4, 0))
+        ttk.Button(help_card, text=self.tr("免责声明", "Disclaimer"), width=0,
+                   command=self.show_disclaimer).pack(anchor="w", pady=(8, 0))
 
         ttk.Label(results, text=self.tr("配方结果", "Recipe results"), style="Title.TLabel").pack(anchor="w")
         toolbar = ttk.Frame(results)
@@ -399,6 +413,9 @@ class App:
             wrapped(frame, status or self.tr("等待计算。", "Ready to calculate."),
                     "Error.TLabel" if invalid else "CardMuted.TLabel").pack(fill="x")
         self.scroller.enable_wheel()
+
+    def show_disclaimer(self):
+        messagebox.showinfo(self.tr("免责声明", "Disclaimer"), self.tr(*DISCLAIMER), parent=self.root)
 
     def storage_error(self, exc):
         messagebox.showerror("GelLab", self.tr("本地数据操作失败。", "Local data operation failed.") +
